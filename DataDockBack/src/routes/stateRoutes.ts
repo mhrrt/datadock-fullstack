@@ -16,9 +16,9 @@ router.get("/", async (req, res) => {
 
     res.json(states);
   } catch (error) {
-    console.error(error);
+        console.error("Failed to fetch states:", error);
     res.status(500).json({
-      error: "Failed to fetch states",
+      error: `Failed to fetch states from the database: ${error instanceof Error ? error.message : String(error)}`,
     });
   }
 });

@@ -1,9 +1,11 @@
 import { Router } from "express";
 
-import { login } from "../controllers/auth.controller";
+import { login, changePassword } from "../controllers/auth.controller";
+import { authenticate } from "../middleware/auth.middleware";
 
 const router = Router();
 
 router.post("/login", login);
+router.post("/changepwd", authenticate, changePassword);
 
 export default router;

@@ -24,8 +24,14 @@
 // });
 
 import { Router } from "express";
-import { getRecords, 
-    createRecord } from "../controllers/record.controller";
+import {
+  getRecords,
+  createRecord,
+  getRecordById,
+  updateRecord,
+  deleteRecord,
+  deleteMultipleRecord,
+} from "../controllers/record.controller";
 import { authenticate } from "../middleware/auth.middleware";
 
 const router = Router();
@@ -33,6 +39,10 @@ const router = Router();
 // router.get("/", getRecords);
 // router.get("/", authenticate, getRecords);
 router.get("/", getRecords);
-router.post("/", createRecord);
+router.post("/", authenticate, createRecord);
+router.get("/:id", getRecordById);
+router.put("/:id", authenticate, updateRecord);
+router.delete("/:id", authenticate, deleteRecord);
+router.delete("/", authenticate, deleteMultipleRecord);
 
 export default router;

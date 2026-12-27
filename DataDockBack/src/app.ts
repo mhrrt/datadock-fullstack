@@ -5,10 +5,11 @@ import morgan from "morgan";
 
 import recordRoutes from "./routes/record.routes";
 import authRoutes from "./routes/auth";
-import stateRoutes from "./routes/stateRoutes"
+import stateRoutes from "./routes/stateRoutes";
 import cityRoutes from "./routes/cityRoutes";
 import pincodeRoutes from "./routes/pincodeRoutes";
-
+import { errorHandler } from "./middleware/errorHandler";
+import { authenticate } from "./middleware/auth.middleware";
 
 const app = express();
 
@@ -30,7 +31,7 @@ app.use(
     origin: "*",
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-  })
+  }),
 );
 
 app.use(helmet());
@@ -44,6 +45,7 @@ app.use("/states", stateRoutes);
 app.use("/cities", cityRoutes);
 app.use("/pincodes", pincodeRoutes);
 
+app.use(errorHandler);
 
 // Health Check
 app.get("/", (_, res) => {
