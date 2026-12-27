@@ -88,6 +88,7 @@ const SearchPage = () => {
   // for loading All or Defaulter list
   const { mode } = useParams();
   const isForActiveMode = mode === "true";
+  const isForContactList = mode === "contact";
 
   const [loading, setLoading] = useState(false);
 
@@ -686,6 +687,179 @@ const SearchPage = () => {
     [],
   );
 
+  //coldef for contact list
+  const contactColumnDefs = useMemo<ColDef[]>(
+    () => [
+      {
+        field: "id",
+        headerName: "ID",
+        width: 30,
+        pinned: "left",
+        hide: true,
+      },
+
+      {
+        field: "entryDate",
+        headerName: "Date",
+        filter: "agDateColumnFilter",
+        minWidth: 155,
+        valueFormatter: (params) => {
+          if (!params.value) return "";
+
+          const date = new Date(params.value);
+
+          return date.toLocaleDateString("en-UK", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+        },
+      },
+
+      {
+        field: "name",
+        headerName: "NAME",
+        minWidth: 220,
+        cellClass: "uppercase-cell",
+      },
+      // {
+      //   field: "codeNum",
+      //   headerName: "CODE",
+      //   minWidth: 100,
+      // },
+
+      // {
+      //   field: "codeName",
+      //   headerName: "CODE NAME",
+      //   minWidth: 100,
+      //   cellClass: "uppercase-cell",
+      // },
+
+       {
+        field: "phone1",
+        headerName: "PHONE 1",
+        minWidth: 160,
+      },
+
+      {
+        field: "phone2",
+        headerName: "PHONE 2",
+        minWidth: 160,
+      },
+
+      {
+        field: "State",
+        headerName: "STATE",
+        minWidth: 160,
+        valueGetter: (params) => params.data?.state?.name || "",
+        cellClass: "uppercase-cell",
+      },
+
+      {
+        field: "CITY",
+        headerName: "City",
+        minWidth: 160,
+        valueGetter: (params) => params.data?.city?.name || "",
+        cellClass: "uppercase-cell",
+      },
+
+      {
+        field: "Pincode",
+        headerName: "PINCODE",
+        minWidth: 140,
+        valueGetter: (params) => params.data?.pincode?.pinCode || "",
+      },
+
+      // {
+      //   field: "Bazar",
+      //   headerName: "BAZAR",
+      //   minWidth: 160,
+      //   valueGetter: (params) => params.data?.bazarId || "",
+      // },
+
+      {
+        field: "remark",
+        headerName: "REMARK",
+        flex: 1,
+        minWidth: 250,
+        cellClass: "uppercase-cell",
+      },
+
+      // for contact list hiding this field for now
+      // {
+      //   headerName: "Status",
+      //   field: "status",
+      //   cellClassRules: {
+      //     "status-active": (params) => params.value?.toUpperCase() === "ACTIVE",
+
+      //     "status-inactive": (params) =>
+      //       params.value?.toUpperCase() === "INACTIVE",
+
+      //     "status-restricted": (params) =>
+      //       params.value?.toUpperCase() === "RESTRICTED",
+      //   },
+      //   width: 150,
+      // },
+
+      // {
+      //   field: "recoveryRemark",
+      //   headerName: "Recovery Notes",
+      //   flex: 1,
+      //   minWidth: 200,
+      //   cellClass: "uppercase-cell",
+      // },
+
+      // {
+      //   field: "isActive",
+      //   headerName: "CUST STATUS",
+      //   minWidth: 140,
+
+      //   cellStyle: {
+      //     display: "flex",
+      //     alignItems: "center",
+      //     justifyContent: "center",
+      //   },
+
+      //   headerClass: "ag-center-header",
+
+      //   cellRenderer: (params: { value: boolean }) => (
+      //     <span
+      //       style={{
+      //         color: params.value ? "#16A34A" : "#DC2626",
+      //         fontWeight: "bold",
+      //       }}
+      //     >
+      //       {params.value ? "✓" : "✗"}
+      //     </span>
+      //   ),
+      // },
+      {
+        headerName: "Created By",
+        minWidth: 180,
+        valueGetter: (params) => params.data?.createdBy?.fullName || "",
+      },
+      {
+        headerName: "Actions",
+        width: 100,
+        sortable: false,
+        filter: false,
+        cellRenderer: (params: any) => (
+          <div className="flex justify-center gap-2">
+            {/* <FaEdit
+              className="cursor-pointer text-blue-600"
+              onClick={() => navigate(`/edit/${params.data.id}`)}
+            /> */}
+            <FaTrash
+              className="cursor-pointer text-gray-500 hover:text-red-600"
+              onClick={() => deleteRecord(params.data.id)}
+            />
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
+
   // for data export
   const gridApiRef = useRef<GridApi | null>(null);
   const [hasFilters, setHasFilters] = useState(false);
@@ -822,7 +996,7 @@ const SearchPage = () => {
           <AgGridReact
             ref={gridRef}
             rowData={rowData}
-            columnDefs={isForActiveMode ? columnDefs : defaulterColumnDefs}
+            columnDefs={isForActiveMode ? columnDefs : isForContactList ? contactColumnDefs : defaulterColumnDefs}
             defaultColDef={defaultColDef}
             loading={loading}
             pagination={true}
@@ -838,8 +1012,10 @@ const SearchPage = () => {
               gridApiRef.current = params.api;
             }}
             onRowDoubleClicked={(event) => {
-              if (isForActiveMode) {
+              if (isForActiveMode && isForContactList) {
                 navigate(`/edit/${event.data.id}`);
+              } else if (isForContactList) {
+                navigate(`/edit/${event.data.id}/contact`);
               } else {
                 navigate(`/edit/${event.data.id}/defaulter`);
               }

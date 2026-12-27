@@ -49,6 +49,18 @@ function App() {
               >
                 New Entry
               </Link>
+              <Link
+                to="/new/contact"
+                className="rounded bg-orange-600 px-4 py-2 hover:bg-green-500"
+              >
+                New Contact
+              </Link>
+               <Link
+                to="/search/contact"
+                className="rounded bg-blue-600 px-4 py-2 hover:bg-blue-500"
+              >
+                Contacts
+              </Link>
             </nav>
             <button
               onClick={() => navigate("/profile")}

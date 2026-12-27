@@ -52,7 +52,8 @@ type FormData = {
   receivedAmount: number;
   outstandingAmount: number;
   recoveryRemark: string;
-  status: "ACTIVE" | "INACTIVE" | "RESTRICTED";
+  //added newcontact for new customer added from contact page
+  status: "ACTIVE" | "INACTIVE" | "RESTRICTED" | "CONTACT";
   isActive: boolean;
 
   cityName: string;
@@ -126,6 +127,7 @@ const NewEntryPage = () => {
   // for loading All or Defaulter list
   const { mode } = useParams();
   const isDefaulterMode = mode === "defaulter";
+  const isNewContactMode = mode === "contact";
 
   //for Working vs suspended
   const [originalIsActive, setOriginalIsActive] = useState<boolean>(true);
@@ -166,7 +168,7 @@ const NewEntryPage = () => {
     receivedAmount: 0,
     outstandingAmount: 0,
     recoveryRemark: "",
-    status: "ACTIVE",
+    status: isNewContactMode ? "CONTACT" : "ACTIVE",
 
     //for working vs suspended customer
     isActive: true,
@@ -257,8 +259,11 @@ const NewEntryPage = () => {
       const payload = {
         ...formData,
 
-        //for pending/defaulter codeName is null
-        codeName: isDefaulterMode ? null : formData.codeName,
+        //for pending/defaulter/new contact codeName is null
+        codeName: isDefaulterMode ? null : isNewContactMode ? null : formData.codeName,
+        //added codeNum for defaulter and new contact mode
+        codeNum: formData.codeNum ? formData.codeNum : null,
+        status: isNewContactMode ? "CONTACT" : formData.status,
 
         stateId: formData.stateId ? Number(formData.stateId) : null,
 
@@ -273,7 +278,7 @@ const NewEntryPage = () => {
         creditLimit: formData.creditLimit ? Number(formData.creditLimit) : null,
 
         //if adding defaulter make this record isActive to false
-        isActive: isDefaulterMode
+        isActive: isDefaulterMode || isNewContactMode
           ? false
           : isEditMode
             ? formData.isActive
@@ -344,7 +349,7 @@ const NewEntryPage = () => {
         receivedAmount: 0,
         outstandingAmount: 0,
         recoveryRemark: "",
-        status: "ACTIVE",
+        status: isNewContactMode ? "CONTACT" : "ACTIVE",
         isActive: true,
         byWhom: "",
         codeNum: "",
@@ -483,7 +488,7 @@ const NewEntryPage = () => {
         // const response = await axios.get("http://localhost:5000/states");
         // console.log(`API url is:`, api.defaults.baseURL);
         const response = await api.get("/states");
-        // console.log(`Fetching state from ${response.data}`);
+        console.log(`Fetching state from ${response.data}`);
         //alert(`Fetching state from db: ${response}`);
         setStates(response.data);
       } catch (error) {
@@ -690,9 +695,9 @@ const NewEntryPage = () => {
     setFormData((prev) => ({
       ...prev,
       outstandingAmount: outstanding,
-      status,
+      status: isNewContactMode ? "CONTACT" : status,
     }));
-  }, [formData.pendingAmount, formData.receivedAmount]);
+  }, [formData.pendingAmount, formData.receivedAmount, isNewContactMode]);
 
   const validateForm = () => {
     if (
@@ -707,7 +712,7 @@ const NewEntryPage = () => {
     return true;
   };
 
-  if (isDefaulterMode) {
+  if (isDefaulterMode && !isNewContactMode) {
     return (
       <div className="min-h-screen bg-gray-100 p-6">
         <div className="mx-auto max-w-5xl rounded-xl border-2 border-slate-500 bg-white p-8 shadow-lg">
@@ -1067,12 +1072,265 @@ const NewEntryPage = () => {
         </div>
       </div>
     );
-  }
-  return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="mx-auto max-w-5xl rounded-xl border-2 border-slate-500 bg-white p-8 shadow-lg">
-        <h1 className="mb-8 text-3xl font-bold text-[#1E40AF]">
-          {!isDefaulterMode
+  } else if (isNewContactMode) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-6">
+        <div className="mx-auto max-w-5xl rounded-xl border-2 border-slate-500 bg-white p-8 shadow-lg">
+          <h1 className="mb-8 text-3xl font-bold text-[#1E40AF]">
+            {isNewContactMode
+              ? isEditMode
+                ? "Contact Edit"
+                : "Contact Entry"
+              : "Invalid Mode"}
+          </h1>
+
+          <form
+            onSubmit={handleSubmit}
+            onKeyDown={handleFormKeyDown}
+            className="grid grid-cols-1  gap-5 md:grid-cols-2"
+          >
+            {/* {For Customer Contact as Edit} */}
+            {/* For new contact this field will be hidden */}
+            {/* {isEditMode && (
+              <div>
+                <label className={labelClass}>CUSTOMER STATUS</label>
+                <select
+                  name="isActive"
+                  value={String(formData.isActive)}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      isActive: e.target.value === "true",
+                    }))
+                  }
+                  className={`w-full rounded border p-3 font-semibold ${
+                    formData.isActive
+                      ? "bg-green-400 text-black"
+                      : "bg-red-400 text-white"
+                  }`}
+                >
+                  <option value="true">WORKING</option>
+                  <option value="false">SUSPENDED</option>
+                </select>
+              </div>
+            )} */}
+            {/* Entry Date */}
+            <div>
+              <label className={labelClass}>ENTRY DATE</label>
+
+              <input
+                type="date"
+                name="entryDate"
+                value={formData.entryDate}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
+
+            {/* Name */}
+            <div>
+              <label className={labelClass}>NAME</label>
+
+              <input
+                ref={nameInputRef}
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className={inputClass}
+                required
+              />
+            </div>
+
+            {/* Status */}
+            {/* {isNewContactMode && (
+              <div>
+                <label className={labelClass}>STATUS</label>
+                <input
+                  id="status"
+                  name="status"
+                  type="text"
+                  value={formData.status}
+                  readOnly
+                  disabled
+                  // className={`status-${formData.status.toLowerCase()}`}
+                  className={`w-full rounded border p-3 text-medium font-semibold text-blue-700 focus:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    formData.status?.toLowerCase() === "contact"
+                      ? "bg-green-400"
+                      : formData.status?.toLowerCase() === "restricted"
+                        ? "bg-orange-300"
+                        : "bg-red-400"
+                  }`}
+                />
+              </div>
+            )} */}
+        
+
+            {/* Phone 1 */}
+            <div>
+              <label className={labelClass}>PHONE 1</label>
+
+              <input
+                type="text"
+                name="phone1"
+                value={formData.phone1}
+                onChange={handleChange}
+                //pattern={patternValidation}
+                className={inputClass}
+              />
+            </div>
+
+            {/* Phone 2 */}
+            <div>
+              <label className={labelClass}>PHONE 2</label>
+
+              <input
+                type="text"
+                name="phone2"
+                value={formData.phone2}
+                onChange={handleChange}
+                //pattern={patternValidation}
+                className={inputClass}
+              />
+            </div>
+
+             {/* City */}
+          {!isDefaulterMode && (
+            // autocomplete city name
+            <div>
+              <label className={labelClass}>CITY</label>
+
+              <AsyncSelect
+                cacheOptions
+                defaultOptions={false}
+                loadOptions={loadCityOptions}
+                onChange={handleCitySelect}
+                placeholder="Type city name..."
+                noOptionsMessage={() => "Start typing city name"}
+                styles={asyncSelectStyles}
+                // classNamePrefix="react-select"
+                value={selectedCity}
+              />
+            </div>
+          )}
+
+          {/* State */}
+          {!isDefaulterMode && (
+            <div>
+              <label className={labelClass}>STATE</label>
+
+              <select
+                name="stateId"
+                disabled
+                value={formData.stateId}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="">Select State</option>
+
+                {states.map((state) => (
+                  <option key={state.id} value={state.id}>
+                    {state.name.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Pincode */}
+          {!isDefaulterMode && (
+            <div>
+              <label className={labelClass}>PINCODE</label>
+
+              <select
+                name="pincodeId"
+                value={formData.pincodeId}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="">Select Pincode</option>
+
+                {pincodes.map((pincode) => (
+                  <option key={pincode.id} value={pincode.id}>
+                    {pincode.pinCode} - {pincode.areaName.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+
+            {/* Remark */}
+            {isNewContactMode && (
+              <div className="md:col-span-2">
+                <label className={labelClass}>
+                  CONTACT REMARK
+                  {isEditMode && formData.isActive !== originalIsActive && (
+                    <span className="text-red-500"> *</span>
+                  )}
+                </label>
+
+                <textarea
+                  id="remark"
+                  name="remark"
+                  rows={4}
+                  value={formData.remark}
+                  onChange={handleChange}
+                  placeholder="Enter remark, follow-up notes etc."
+                  className={`w-full rounded border p-3 text-medium font-semibold text-#1e3a8a-700 focus:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    isEditMode &&
+                    formData.isActive !== originalIsActive &&
+                    !formData.remark?.trim()
+                      ? "border-red-500"
+                      : ""
+                  }`}
+                  onKeyDown={(e) => {
+                    if (e.ctrlKey && e.key === "Enter") {
+                      e.preventDefault();
+
+                      const textarea = e.currentTarget;
+                      const start = textarea.selectionStart;
+                      const end = textarea.selectionEnd;
+
+                      const newValue =
+                        formData.remark.slice(0, start) +
+                        "\n" +
+                        formData.remark.slice(end);
+
+                      setFormData((prev) => ({
+                        ...prev,
+                        remark: newValue,
+                      }));
+                    }
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Submit */}
+            <div className="md:col-span-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="rounded bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loading
+                  ? "Saving..."
+                  : isEditMode
+                    ? "Update Record"
+                    : "Save Record"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  } else {
+    return (
+      <div className="min-h-screen bg-gray-100 p-6">
+        <div className="mx-auto max-w-5xl rounded-xl border-2 border-slate-500 bg-white p-8 shadow-lg">
+          <h1 className="mb-8 text-3xl font-bold text-[#1E40AF]">
+            {!isDefaulterMode
             ? isEditMode
               ? "Customer Edit"
               : "Customer Entry"
@@ -1660,5 +1918,5 @@ const NewEntryPage = () => {
     </div>
   );
 };
-
+}
 export default NewEntryPage;

@@ -22,8 +22,13 @@ export async function getRecords(req: Request, res: Response) {
     //as we are using same search page for active and defaulter both
     const mode = req.query.mode;
     console.log(`datadockbackend selecting records for mode:${mode}`);
+    // updating where clause based on mode parameter for contact screen
     let whereClause: Prisma.CustomerWhereInput = {
       isActive: true,
+      status: {
+      not: "CONTACT",
+    },
+
     };
 
     if (mode === "false") {
@@ -35,6 +40,14 @@ export async function getRecords(req: Request, res: Response) {
         },
       };
     }
+    // for showing contacts list from cutomer table
+    if (mode === "contact") {
+      console.log("datadock backend within mode as 'contact', this will show contact list items");
+      whereClause = {
+        status: 'CONTACT',
+      };
+    }
+
     console.log(`mode and whareclause: ${mode} and clause:${whereClause}`);
     console.log("mode:", mode);
     console.log("whereClause:", JSON.stringify(whereClause, null, 2));
@@ -205,11 +218,15 @@ export async function createRecord(req: Request, res: Response) {
     //check if pending and received amount are valid
     validateRecoveryAmounts(pendingAmount, receivedAmount);
 
+    //making provision for contact entry mode, where status will be CONTACT and outstanding amount will be same as pending amount
+    const statusVal = req.body.status;
+    console.log("print value for statusVal:", statusVal);
     const { status, outstandingAmount } = calculateStatus(
       pendingAmount,
       receivedAmount,
+      statusVal === "CONTACT" ? statusVal : null,
     );
-
+    console.log("print value for status and outstandingAmount:", status, outstandingAmount);
     const record = await prisma.customer.create({
       data: {
         ...customerData,

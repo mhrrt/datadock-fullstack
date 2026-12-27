@@ -8,9 +8,10 @@ export interface StatusResult {
 export function calculateStatus(
   pendingAmount: number,
   receivedAmount: number,
+  overrideStatus?: CustomerStatus,
 ): StatusResult {
   const outstandingAmount = pendingAmount - receivedAmount;
-
+ console.log("print value for pendingAmount, receivedAmount and outstandingAmount and overrideStatus:", pendingAmount, receivedAmount, outstandingAmount);
   let status: CustomerStatus = "ACTIVE";
 
   if (pendingAmount > 0) {
@@ -22,7 +23,7 @@ export function calculateStatus(
   }
 
   return {
-    status,
+    status: overrideStatus ?? status,
     outstandingAmount,
   };
 }

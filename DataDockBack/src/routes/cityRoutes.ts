@@ -30,10 +30,10 @@ router.get("/search", async (req, res) => {
 
     res.json(cities);
   } catch (error) {
-    console.error(error);
+    console.error("Failed to search cities:", error);
 
     res.status(500).json({
-      error: "Failed to search cities",
+      error: `Failed to search cities: ${error instanceof Error ? error.message : String(error)}`,
     });
   }
 });
